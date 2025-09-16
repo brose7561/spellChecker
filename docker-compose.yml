@@ -1,0 +1,31 @@
+version: "3.9"
+
+services:
+  languagetool:
+    build: .
+    container_name: languagetool
+    expose:
+      - "8081"
+    networks:
+      - no-internet
+    restart: unless-stopped
+
+  proxy:
+    image: alpine/socat
+    container_name: lt-proxy
+    command: "tcp-listen:8081,fork,reuseaddr tcp-connect:languagetool:8081"
+    depends_on:
+      - languagetool
+    ports:
+      - "127.0.0.1:8081:8081"
+    networks:
+      - no-internet
+      - internet
+    restart: unless-stopped
+
+networks:
+  no-internet:
+    driver: bridge
+    internal: true
+  internet:
+    driver: bridge
